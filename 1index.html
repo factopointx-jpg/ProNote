@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ProNote Offline</title>
+<style>
+:root{--p:#6366f1;--c:#06b6d4;--dark:#101426;--text:#172033;--muted:#738099;--shadow:0 18px 55px rgba(31,41,90,.14)}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;color:var(--text);background:radial-gradient(circle at 10% 10%,#e9e7ff 0,transparent 28%),radial-gradient(circle at 90% 20%,#d8f8ff 0,transparent 30%),linear-gradient(135deg,#f7f8ff,#eef7ff);min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer;border:0}.app{min-height:100vh}
+header{height:72px;background:rgba(16,20,38,.9);backdrop-filter:blur(18px);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:50;border-bottom:1px solid #ffffff1f;box-shadow:0 10px 35px #11182d25}
+.brand{display:flex;align-items:center;gap:12px}.brandIcon{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#fff,#dce5ff);color:#5b5fe9;font-size:21px;box-shadow:inset 2px 2px 5px #fff,inset -3px -3px 7px #aeb9d8,0 8px 20px #0005}.brandIcon:hover{animation:float 1.4s ease-in-out infinite}.brand b{font-size:20px}.brand small{display:block;color:#aeb7d0;margin-top:2px}
+.headerBtns{display:flex;gap:8px}.headerBtns button{background:linear-gradient(145deg,#2b3351,#171c31);color:#fff;padding:10px 13px;border-radius:11px;border:1px solid #ffffff18;box-shadow:5px 5px 12px #080b15,-2px -2px 7px #414b6b;transition:.2s}.headerBtns button:hover{transform:translateY(-2px)}.headerBtns button:first-child{background:linear-gradient(135deg,var(--p),var(--c));font-weight:bold}
+.layout{display:grid;grid-template-columns:250px 1fr;min-height:calc(100vh - 72px)}aside{background:#ffffffa6;backdrop-filter:blur(16px);border-right:1px solid #fff;padding:18px;box-shadow:10px 0 35px #4b55a50b}
+.new{width:100%;padding:14px;background:linear-gradient(135deg,var(--p),var(--c));color:#fff;border-radius:13px;font-weight:bold;box-shadow:0 10px 22px #6366f140;transition:.2s}.new:hover{transform:translateY(-3px)}
+.menu{width:100%;background:transparent;text-align:left;padding:12px;border-radius:11px;margin:3px 0;color:#56627a;transition:.2s}.menu.active,.menu:hover{background:linear-gradient(135deg,#eef0ff,#e6fbff);color:#5159dc;transform:translateX(3px)}.label{font-size:11px;color:#8994aa;font-weight:bold;margin:20px 8px 8px;text-transform:uppercase;letter-spacing:1px}.cat{display:flex;justify-content:space-between;padding:10px;border-radius:9px;cursor:pointer;color:#5d6880}.cat:hover{background:#fff;transform:translateX(3px)}
+main{padding:25px}.top{display:flex;gap:12px;margin-bottom:22px}.search{flex:1;padding:14px 16px;border:1px solid #fff;border-radius:13px;background:#ffffffc7;backdrop-filter:blur(12px);outline:0;box-shadow:var(--shadow);transition:.2s}.search:focus{box-shadow:0 0 0 3px #6366f126,var(--shadow)}.sort{padding:12px;border:1px solid #fff;border-radius:13px;background:#ffffffcc;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:19px}.card{background:#ffffffd6;backdrop-filter:blur(15px);border:1px solid #ffffffee;border-radius:19px;padding:18px;min-height:195px;display:flex;flex-direction:column;position:relative;box-shadow:var(--shadow);transition:.28s;animation:cardIn .45s ease both;overflow:hidden}.card:before{content:"";position:absolute;width:120px;height:120px;border-radius:50%;right:-50px;bottom:-60px;background:linear-gradient(135deg,#6366f125,#06b6d425)}.card:hover{transform:translateY(-7px);box-shadow:0 25px 55px #1f295a33}.card.pin{border:2px solid #6366f180}.title{font-size:18px;font-weight:800;padding-right:42px;margin-bottom:9px}.preview{color:#5b667b;line-height:1.55;white-space:pre-wrap;overflow:hidden;flex:1}.foot{border-top:1px solid #e9edf5;margin-top:14px;padding-top:10px;display:flex;justify-content:space-between;align-items:center}.date{font-size:10px;color:#8b95a8;line-height:1.5}.actions{display:flex;gap:5px}.icon{width:31px;height:31px;border-radius:9px;background:linear-gradient(145deg,#fff,#e8edf7);box-shadow:3px 3px 7px #b7bfd044,-2px -2px 5px #fff;color:#4e5a72;transition:.18s}.icon:hover{transform:translateY(-2px)}.pinBtn{position:absolute;right:13px;top:13px}
+.empty{text-align:center;padding:80px 15px;color:#8994aa}.empty .big{font-size:58px;animation:float 2.5s ease-in-out infinite}
+.modal{position:fixed;inset:0;background:#0a0e1e9e;backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:12px;z-index:100}.modal.show{display:flex;animation:fade .2s}.box{width:min(880px,100%);max-height:94vh;overflow:auto;background:#fffffff2;border:1px solid #fff;border-radius:22px;box-shadow:0 30px 90px #0006;animation:modalIn .3s ease}.mh{display:flex;justify-content:space-between;align-items:center;padding:17px 20px;border-bottom:1px solid #e5e9f2}.x{background:#eef1f7;border-radius:10px;width:36px;height:36px}.x:hover{transform:rotate(90deg)}.mb{padding:20px}.noteTitle{width:100%;border:0;outline:0;font-size:27px;font-weight:800;margin-bottom:13px;background:transparent}.tools{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}.tool{background:linear-gradient(145deg,#fff,#e9edf6);padding:8px 11px;border-radius:8px;box-shadow:3px 3px 7px #b7bfd044,-2px -2px 5px #fff;color:#4b5870;transition:.18s}.tool:hover{transform:translateY(-2px)}.editor{min-height:300px;border:1px solid #dce2ed;border-radius:13px;padding:15px;outline:0;line-height:1.65;background:#fff;box-shadow:inset 2px 2px 8px #cbd3e52e}.editor:focus{border-color:#6366f1;box-shadow:0 0 0 3px #6366f11c}.rows{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:13px}.control{width:100%;padding:11px;border:1px solid #dce2eb;border-radius:10px;background:#fff;outline:0}.mf{border-top:1px solid #e5e9f2;padding:14px 20px;display:flex;justify-content:flex-end;gap:9px}.cancel{background:#eef2f7;padding:11px 17px;border-radius:10px}.save{background:linear-gradient(135deg,var(--p),var(--c));color:#fff;padding:11px 20px;border-radius:10px;font-weight:bold;box-shadow:0 8px 18px #6366f140}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,80px);background:linear-gradient(135deg,#11162a,#242c49);color:#fff;padding:12px 18px;border-radius:11px;opacity:0;transition:.3s;z-index:300;box-shadow:0 12px 30px #0005}.toast.show{transform:translate(-50%,0);opacity:1}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}@keyframes cardIn{from{opacity:0;transform:translateY(15px) scale(.98)}to{opacity:1;transform:none}}@keyframes modalIn{from{opacity:0;transform:translateY(20px) scale(.96)}to{opacity:1;transform:none}}@keyframes fade{from{opacity:0}to{opacity:1}}
+@media(max-width:750px){html,body{width:100%;max-width:100%;overflow-x:hidden;touch-action:pan-y}header{height:64px;padding:0 10px}.brand b{font-size:17px}.brand small{font-size:9px}.brandIcon{width:39px;height:39px}.headerBtns button{font-size:11px;padding:8px}.layout{grid-template-columns:1fr}aside{display:none}main{padding:14px}.top{flex-direction:column}.grid{grid-template-columns:1fr}.rows{grid-template-columns:1fr}.editor{min-height:245px}.noteTitle{font-size:23px}input,textarea,select{font-size:16px}}
+
+/* ===== V2: ACTIVE TOOL + SETTINGS + RESPONSIVE GRID ===== */
+.tool.active{background:linear-gradient(135deg,#6366f1,#06b6d4)!important;color:#fff!important;border:2px solid #fff;box-shadow:0 0 0 2px #6366f166,0 7px 18px #6366f155!important;transform:translateY(-2px)}
+.tool.active b,.tool.active i,.tool.active u{color:#fff}
+.settings-panel{position:fixed;right:18px;top:82px;width:min(340px,calc(100% - 28px));background:#fffffff2;backdrop-filter:blur(18px);border:1px solid #fff;border-radius:18px;padding:17px;box-shadow:0 25px 65px #11182d35;z-index:80;display:none;animation:modalIn .25s ease}
+.settings-panel.show{display:block}.settings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.settings-head h3{margin:0}.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.theme-btn{height:58px;border-radius:12px;border:2px solid transparent;position:relative;overflow:hidden}.theme-btn.active{border-color:#6366f1;box-shadow:0 0 0 2px #6366f133}.theme-btn span{position:absolute;bottom:5px;left:5px;right:5px;background:#fff9;border-radius:5px;font-size:10px;padding:3px}.theme-blue{background:linear-gradient(135deg,#6366f1,#06b6d4)}.theme-purple{background:linear-gradient(135deg,#7c3aed,#ec4899)}.theme-green{background:linear-gradient(135deg,#059669,#14b8a6)}
+body.theme-purple{--p:#7c3aed;--c:#ec4899;background:radial-gradient(circle at 10% 10%,#f0e7ff 0,transparent 28%),radial-gradient(circle at 90% 20%,#ffe1f0 0,transparent 30%),linear-gradient(135deg,#faf7ff,#fff1f8)}
+body.theme-green{--p:#059669;--c:#14b8a6;background:radial-gradient(circle at 10% 10%,#ddfff2 0,transparent 28%),radial-gradient(circle at 90% 20%,#d8fff9 0,transparent 30%),linear-gradient(135deg,#f5fffb,#effffc)}
+@media(min-width:751px) and (max-width:1100px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1101px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:750px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{min-width:0;min-height:180px;padding:14px}.title{font-size:15px}.preview{font-size:13px}.headerBtns button{padding:7px 8px}.settings-panel{right:10px;top:72px}}
+@media(max-width:420px){.brand small{display:none}.brand b{font-size:15px}.headerBtns button{font-size:10px}.card{min-height:165px}.icon{width:28px;height:28px}.actions{gap:2px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="brandIcon">📝</div><div><b>ProNote</b><small>Offline Notepad</small></div></div>
+ <div class="headerBtns">
+  <button onclick="newNote()">＋ Create</button>
+  <button onclick="backup()">⬇ Backup</button>
+  <button onclick="document.getElementById('restore').click()">⬆ Restore</button><button onclick="toggleSettings()">⚙️</button>
+ </div>
+</header>
+
+<div class="layout">
+<aside>
+ <button class="new" onclick="newNote()">＋ Create New Note</button>
+ <div class="label">Notes</div>
+ <button class="menu active" data-filter="all" onclick="setFilter('all',this)">🗒️ All Notes <span id="allCount"></span></button>
+ <button class="menu" data-filter="favorite" onclick="setFilter('favorite',this)">❤️ Favorites</button>
+ <button class="menu" data-filter="pinned" onclick="setFilter('pinned',this)">📌 Pinned</button>
+ <div class="label">Categories</div><div id="categories"></div>
+</aside>
+
+<main>
+ <div class="top">
+  <input id="search" class="search" placeholder="🔍 Search notes..." oninput="render()">
+  <select id="sort" class="sort" onchange="render()">
+   <option value="new">Newest First</option><option value="old">Oldest First</option><option value="az">A → Z</option><option value="za">Z → A</option>
+  </select>
+ </div>
+ <div id="grid" class="grid"></div>
+ <div id="empty" class="empty" style="display:none"><div class="big">📝</div><h2>No Notes</h2><p>Tap “＋ Create” to create your first note.</p></div>
+</main>
+</div>
+</div>
+
+
+<div id="settingsPanel" class="settings-panel">
+ <div class="settings-head"><h3>⚙️ Settings</h3><button class="x" onclick="toggleSettings()">✕</button></div>
+ <p style="margin:0 0 10px;color:#738099;font-size:13px">Choose app theme</p>
+ <div class="theme-grid">
+  <button class="theme-btn theme-blue active" data-theme="blue" onclick="setTheme('blue')"><span>Blue</span></button>
+  <button class="theme-btn theme-purple" data-theme="purple" onclick="setTheme('purple')"><span>Purple</span></button>
+  <button class="theme-btn theme-green" data-theme="green" onclick="setTheme('green')"><span>Green</span></button>
+ </div>
+</div>
+
+<div class="modal" id="modal">
+<div class="box">
+ <div class="mh"><h2 id="modalHeading">Create Note</h2><button class="x" onclick="closeEditor()">✕</button></div>
+ <div class="mb">
+  <input id="title" class="noteTitle" placeholder="Note title...">
+  <div class="tools">
+   <button id="tool-bold" class="tool" data-command="bold" onclick="toggleFormat('bold',this)"><b>B</b></button>
+   <button id="tool-italic" class="tool" data-command="italic" onclick="toggleFormat('italic',this)"><i>I</i></button>
+   <button id="tool-underline" class="tool" data-command="underline" onclick="toggleFormat('underline',this)"><u>U</u></button>
+   <button class="tool" onclick="cmd('justifyLeft')">☰</button>
+   <button class="tool" onclick="cmd('justifyCenter')">≡</button>
+   <button class="tool" onclick="cmd('justifyRight')">☷</button>
+   <select class="tool" onchange="fontSize(this.value)"><option value="">Font Size</option><option value="2">Small</option><option value="4">Medium</option><option value="6">Large</option><option value="7">Extra Large</option></select>
+   <input class="tool" type="color" title="Text Color" onchange="textColor(this.value)">
+   <button class="tool" onclick="highlight()">🖍 Highlight</button>
+   <button class="tool" onclick="cmd('removeFormat')">Clear Format</button>
+  </div>
+  <div id="editor" class="editor" contenteditable="true" spellcheck="true"></div>
+  <div class="rows">
+   <select id="category" class="control"><option>General</option><option>Work</option><option>Personal</option><option>Study</option><option>Ideas</option></select>
+   <select id="noteColor" class="control"><option value="#ffffff">White</option><option value="#ecfdf5">Green</option><option value="#fdf2f8">Pink</option><option value="#ecfeff">Cyan</option><option value="#eff6ff">Blue</option><option value="#fff7ed">Orange</option></select>
+  </div>
+ </div>
+ <div class="mf"><button class="cancel" onclick="closeEditor()">Cancel</button><button class="save" onclick="saveNote()">💾 Save Note</button></div>
+</div>
+</div>
+
+<input id="restore" type="file" accept=".json" hidden>
+<div id="toast" class="toast"></div>
+
+<script>
+let notes=JSON.parse(localStorage.getItem('pronote_notes')||'[]');
+let editId=null, filter='all';
+
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem('pronote_notes',JSON.stringify(notes))}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}
+function safe(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+function plain(html){let d=document.createElement('div');d.innerHTML=html;return d.innerText||''}
+
+function newNote(){
+ editId=null;$('modalHeading').textContent='Create Note';$('title').value='';$('editor').innerHTML='';$('category').value='General';$('noteColor').value='#ffffff';$('modal').classList.add('show');setTimeout(()=>$('title').focus(),100)
+}
+function editNote(id){
+ let n=notes.find(x=>x.id===id);if(!n)return;editId=id;$('modalHeading').textContent='Edit Note';$('title').value=n.title;$('editor').innerHTML=n.content;$('category').value=n.category;$('noteColor').value=n.color||'#fff';$('modal').classList.add('show')
+}
+function closeEditor(){$('modal').classList.remove('show');editId=null}
+function saveNote(){
+ let title=$('title').value.trim(),content=$('editor').innerHTML.trim();
+ if(!title&&!plain(content).trim()){toast('Write a title or note first');return}
+ let now=new Date().toISOString();
+ if(editId){
+  let n=notes.find(x=>x.id===editId);n.title=title||'Untitled Note';n.content=content;n.category=$('category').value;n.color=$('noteColor').value;n.updated=now
+ }else{
+  notes.unshift({id:Date.now(),title:title||'Untitled Note',content,category:$('category').value,color:$('noteColor').value,favorite:false,pinned:false,created:now,updated:now})
+ }
+ persist();render();closeEditor();toast(editId?'Note updated':'Note created successfully')
+}
+function del(id){let n=notes.find(x=>x.id===id);if(n&&confirm('Delete "'+n.title+'"?')){notes=notes.filter(x=>x.id!==id);persist();render();toast('Note deleted')}}
+function fav(id){let n=notes.find(x=>x.id===id);if(n){n.favorite=!n.favorite;persist();render()}}
+function pin(id){let n=notes.find(x=>x.id===id);if(n){n.pinned=!n.pinned;persist();render()}}
+function setFilter(f,el){filter=f;document.querySelectorAll('.menu').forEach(x=>x.classList.remove('active'));if(el)el.classList.add('active');render()}
+function categoryFilter(c){filter='cat:'+c;render()}
+
+function render(){
+ let q=$('search').value.toLowerCase(),a=[...notes];
+ if(filter==='favorite')a=a.filter(n=>n.favorite);if(filter==='pinned')a=a.filter(n=>n.pinned);if(filter.startsWith('cat:'))a=a.filter(n=>n.category===filter.slice(4));
+ if(q)a=a.filter(n=>n.title.toLowerCase().includes(q)||plain(n.content).toLowerCase().includes(q));
+ let s=$('sort').value;
+ if(s==='new')a.sort((x,y)=>new Date(y.updated)-new Date(x.updated));if(s==='old')a.sort((x,y)=>new Date(x.updated)-new Date(y.updated));if(s==='az')a.sort((x,y)=>x.title.localeCompare(y.title));if(s==='za')a.sort((x,y)=>y.title.localeCompare(x.title));
+ $('grid').innerHTML='';$('allCount').textContent=' ('+notes.length+')';$('empty').style.display=a.length?'none':'block';
+ a.forEach(n=>{
+  let p=plain(n.content),preview=p.length>180?p.slice(0,180)+'...':p;
+  let c=document.createElement('div');c.className='card'+(n.pinned?' pin':'');c.style.background=n.color||'#fff';
+  c.innerHTML=`<button class="icon pinBtn" onclick="pin(${n.id})">${n.pinned?'📌':'📍'}</button>
+  <div class="title">${safe(n.title)}</div><div class="preview">${safe(preview)}</div>
+  <div class="foot"><div class="date">${new Date(n.updated).toLocaleString()}<br>${safe(n.category)}</div>
+  <div class="actions"><button class="icon" onclick="fav(${n.id})">${n.favorite?'❤️':'♡'}</button><button class="icon" onclick="editNote(${n.id})">✏️</button><button class="icon" onclick="del(${n.id})">🗑️</button></div></div>`;
+  $('grid').appendChild(c)
+ });
+ let cats=[...new Set(notes.map(n=>n.category))];$('categories').innerHTML='';
+ cats.forEach(c=>{let count=notes.filter(n=>n.category===c).length,d=document.createElement('div');d.className='cat';d.innerHTML=`<span>🏷️ ${safe(c)}</span><span>${count}</span>`;d.onclick=()=>categoryFilter(c);$('categories').appendChild(d)})
+}
+function cmd(c){document.execCommand(c,false,null);$('editor').focus()}
+function fontSize(v){if(v){document.execCommand('fontSize',false,v);$('editor').focus()}}
+function textColor(v){document.execCommand('foreColor',false,v);$('editor').focus()}
+function highlight(){document.execCommand('hiliteColor',false,'#fff59d');$('editor').focus()}
+
+function backup(){
+ let blob=new Blob([JSON.stringify(notes,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='ProNote-Backup.json';a.click();URL.revokeObjectURL(u);toast('Backup created')
+}
+$('restore').addEventListener('change',e=>{
+ let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x))throw 0;notes=x;persist();render();toast('Backup restored')}catch{toast('Invalid backup file')}};r.readAsText(f);e.target.value=''
+})
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeEditor()});
+document.getElementById('editor').addEventListener('keyup',updateToolbarState);document.getElementById('editor').addEventListener('mouseup',updateToolbarState);document.getElementById('editor').addEventListener('click',updateToolbarState);
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='n'){e.preventDefault();newNote()}if(e.key==='Escape')closeEditor()});
+
+function toggleSettings(){document.getElementById('settingsPanel').classList.toggle('show')}
+function setTheme(t){
+ document.body.classList.remove('theme-purple','theme-green');
+ if(t==='purple')document.body.classList.add('theme-purple');
+ if(t==='green')document.body.classList.add('theme-green');
+ localStorage.setItem('pronote_theme',t);
+ document.querySelectorAll('.theme-btn').forEach(b=>b.classList.toggle('active',b.dataset.theme===t));
+}
+(function(){setTheme(localStorage.getItem('pronote_theme')||'blue')})();
+
+function updateToolbarState(){
+ ['bold','italic','underline'].forEach(c=>{
+  const el=document.getElementById('tool-'+c);
+  if(el)el.classList.toggle('active',document.queryCommandState(c));
+ });
+}
+function toggleFormat(command,button){
+ document.execCommand(command,false,null);
+ button.classList.toggle('active',document.queryCommandState(command));
+ document.getElementById('editor').focus();
+}
+
+render();
+</script>
+</body>
+</html>
